@@ -3,69 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🧸 拍拍二選一｜可愛投票機</title>
+  <title>⚔️ 拍拍對決｜電競投票機</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: 圓潤可愛的中文字體 (Zen Maru Gothic / Noto Sans TC) -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- Google Fonts: 電競感數位字體 Orbitron + 俐落黑體 Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
-      background-color: #fff5f7;
-      background-image: radial-gradient(#fbcfe8 1.5px, transparent 1.5px), radial-gradient(#bae6fd 1.5px, #fff5f7 1.5px);
-      background-size: 32px 32px;
-      background-position: 0 0, 16px 16px;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #060913;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(244, 63, 94, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.16) 0%, transparent 45%),
+        linear-gradient(rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
       -webkit-tap-highlight-color: transparent;
     }
-    .kawaii-card {
-      box-shadow: 0 12px 0 #fbcfe8, 0 20px 25px -5px rgba(244, 114, 182, 0.15);
+    .font-cyber {
+      font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
     }
-    @keyframes float {
-      0%, 100% { transform: translate(-50%, -50%) rotate(-4deg); }
-      50% { transform: translate(-50%, -56%) rotate(4deg); }
+    .cyber-card {
+      box-shadow: 
+        0 0 0 1px rgba(56, 189, 248, 0.25),
+        0 20px 50px -10px rgba(0, 0, 0, 0.85),
+        0 0 35px rgba(244, 63, 94, 0.12),
+        0 0 35px rgba(6, 182, 212, 0.12);
     }
-    .vs-float {
-      animation: float 2.5s ease-in-out infinite;
+    @keyframes pulse-vs {
+      0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); box-shadow: 0 0 15px rgba(250, 204, 21, 0.6); }
+      50% { transform: translate(-50%, -50%) scale(1.1) rotate(3deg); box-shadow: 0 0 28px rgba(250, 204, 21, 0.95); }
+    }
+    .vs-cyber {
+      animation: pulse-vs 2s ease-in-out infinite;
+    }
+    .neon-red-glow {
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.35);
+    }
+    .neon-cyan-glow {
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+    }
+    .neon-gold-glow {
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.65);
     }
     input[type="file"] {
       display: none;
     }
+    /* 讓 datetime-local 日曆圖示在深色背景下清晰可見 */
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(1.5);
+      cursor: pointer;
+    }
   </style>
 </head>
-<body class="min-h-screen text-stone-700 flex flex-col items-center justify-center p-4">
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-center p-4">
 
   <!-- 主容器 -->
-  <main class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-[2.2rem] kawaii-card border-4 border-pink-200 overflow-hidden relative">
-   
+  <main class="w-full max-w-md bg-slate-900/90 backdrop-blur-xl rounded-3xl cyber-card border border-slate-700/80 overflow-hidden relative">
+    
+    <!-- 頂部霓虹光條 -->
+    <div class="h-1 w-full bg-gradient-to-r from-rose-500 via-amber-400 to-cyan-400"></div>
+
     <!-- 頂部導覽列 -->
-    <header class="px-6 pt-5 pb-4 flex items-center justify-between bg-gradient-to-r from-pink-50 via-amber-50 to-sky-50 border-b-2 border-dashed border-pink-200">
-      <div class="flex items-center gap-2 cursor-pointer group" onclick="resetToCreate()">
-        <span class="text-2xl group-hover:scale-125 transition-transform">🧸</span>
+    <header class="px-6 pt-5 pb-4 flex items-center justify-between bg-slate-950/60 border-b border-slate-800">
+      <div class="flex items-center gap-3 cursor-pointer group" onclick="resetToCreate()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500/20 to-cyan-500/20 border border-slate-700 flex items-center justify-center text-xl group-hover:scale-110 group-hover:border-cyan-400 transition-all shadow-inner">
+          ⚔️
+        </div>
         <div>
-          <h1 class="font-black text-lg tracking-wide text-pink-500 leading-none">
-            拍拍二選一
+          <h1 class="font-black text-lg tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-white to-cyan-400 leading-none">
+            拍拍對決
           </h1>
-          <span class="text-[10px] font-bold text-amber-500 tracking-wider">SNAP & PICK ✨</span>
+          <span class="font-cyber text-[10px] font-bold text-cyan-400 tracking-[0.2em] uppercase">
+            BATTLE ARENA // 1V1
+          </span>
         </div>
       </div>
      
       <!-- 右上角隱藏管理員開票彩蛋按鈕 -->
-      <button id="secretRevealBtn" onclick="handleSecretReveal()" title="神秘小皇冠"
-        class="w-9 h-9 rounded-full bg-white border-2 border-amber-200 flex items-center justify-center text-base shadow-sm hover:scale-110 active:scale-90 transition-all">
+      <button id="secretRevealBtn" onclick="handleSecretReveal()" title="房主管理員開票權限"
+        class="w-10 h-10 rounded-xl bg-slate-800/90 border border-amber-500/40 flex items-center justify-center text-base shadow-[0_0_12px_rgba(245,158,11,0.2)] hover:border-amber-400 hover:scale-110 active:scale-90 transition-all">
         👑
       </button>
     </header>
 
     <!-- 全域載入中遮罩 -->
-    <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-6 text-center">
-      <div class="text-5xl animate-bounce mb-3">🐰</div>
-      <div class="flex gap-1.5 mb-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-ping"></span>
-        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" style="animation-delay: 0.2s"></span>
-        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping" style="animation-delay: 0.4s"></span>
+    <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex flex-col items-center justify-center p-6 text-center">
+      <div class="relative w-16 h-16 mb-4 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border-2 border-rose-500/30 border-t-rose-500 animate-spin"></div>
+        <div class="absolute inset-2 rounded-full border-2 border-cyan-500/30 border-b-cyan-400 animate-spin" style="animation-direction: reverse; animation-duration: 0.8s;"></div>
+        <span class="text-2xl">⚡</span>
       </div>
-      <p id="loadingText" class="font-black text-pink-500 text-base">努力傳送魔法中...</p>
-      <p class="text-xs font-bold text-stone-400 mt-1">請稍等幾秒鐘唷～</p>
+      <p id="loadingText" class="font-black text-cyan-400 tracking-wider text-base">系統同步數據中...</p>
+      <p class="font-cyber text-[11px] font-bold text-slate-400 mt-1 tracking-widest uppercase">LOADING ARENA DATA</p>
     </div>
 
     <!-- ========================================== -->
@@ -73,64 +103,64 @@
     <!-- ========================================== -->
     <section id="createView" class="p-6 space-y-5">
       <div>
-        <label class="inline-flex items-center gap-1.5 text-xs font-black text-pink-500 bg-pink-50 px-3 py-1 rounded-full mb-2">
-          <span>✏️</span> 1. 今天要煩惱什麼呢？
+        <label class="inline-flex items-center gap-1.5 text-xs font-black text-rose-400 bg-rose-500/10 border border-rose-500/30 px-3 py-1 rounded-lg mb-2 tracking-wider">
+          <span>🎯</span> 01. 設定對決主題
         </label>
-        <input type="text" id="pollTitle" placeholder="例：午餐吃拉麵還是咖哩？哪件衣服好看？"
-          class="w-full px-4 py-3 rounded-2xl bg-amber-50/60 border-2 border-amber-200 focus:border-pink-400 focus:bg-white outline-none transition font-bold text-stone-700 placeholder:text-stone-300 text-sm" />
+        <input type="text" id="pollTitle" placeholder="例：今晚吃拉麵還是咖哩？哪套戰袍比較帥？"
+          class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 outline-none transition font-bold text-slate-100 placeholder:text-slate-500 text-sm" />
       </div>
 
       <div>
         <div class="flex justify-between items-center mb-2">
-          <label class="inline-flex items-center gap-1.5 text-xs font-black text-sky-500 bg-sky-50 px-3 py-1 rounded-full">
-            <span>📷</span> 2. 拍下兩個選手 (自動變正方形)
+          <label class="inline-flex items-center gap-1.5 text-xs font-black text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 rounded-lg tracking-wider">
+            <span>📸</span> 02. 登錄紅藍選手 (1:1 裁切)
           </label>
         </div>
        
         <!-- 雙圖拍照區 -->
         <div class="grid grid-cols-2 gap-3.5 relative">
-          <!-- 選項 A (蜜桃粉) -->
-          <label for="inputA" class="group cursor-pointer block relative aspect-square rounded-3xl border-3 border-dashed border-pink-300 bg-pink-50/60 hover:bg-pink-100/60 transition overflow-hidden flex flex-col items-center justify-center text-center p-2">
+          <!-- 選項 A (烈焰紅方) -->
+          <label for="inputA" class="group cursor-pointer block relative aspect-square rounded-2xl border-2 border-dashed border-rose-500/50 bg-rose-950/20 hover:bg-rose-950/40 hover:border-rose-400 transition overflow-hidden flex flex-col items-center justify-center text-center p-2">
             <img id="previewA" class="hidden absolute inset-0 w-full h-full object-cover" />
             <div id="placeholderA" class="flex flex-col items-center">
-              <span class="w-11 h-11 rounded-2xl bg-white text-pink-500 shadow-sm border-2 border-pink-200 flex items-center justify-center font-black text-xl mb-2 group-hover:scale-110 group-hover:-rotate-6 transition">🍓</span>
-              <span class="text-xs font-black text-pink-600">點我拍照 / 選圖</span>
-              <span class="text-[10px] font-bold text-pink-400 mt-0.5">選手 A</span>
+              <span class="w-11 h-11 rounded-xl bg-slate-900 text-rose-400 border border-rose-500/40 flex items-center justify-center font-black text-xl mb-2 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(244,63,94,0.5)] transition">🔥</span>
+              <span class="text-xs font-black text-rose-400">上傳 / 拍攝</span>
+              <span class="font-cyber text-[10px] font-bold text-slate-400 mt-0.5">PLAYER A</span>
             </div>
-            <span class="absolute top-2.5 left-2.5 bg-pink-400 text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm border-2 border-white">A</span>
+            <span class="font-cyber absolute top-2.5 left-2.5 bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-md shadow-md border border-rose-300/40 tracking-wider">P1 // A</span>
           </label>
           <input type="file" id="inputA" accept="image/*" capture="environment" onchange="handleImageSelect(event, 'A')" />
 
-          <!-- 可愛漂浮 VS 徽章 -->
-          <div class="vs-float absolute left-1/2 top-1/2 z-10 px-2.5 py-1 rounded-full bg-amber-300 text-stone-800 font-black text-xs flex items-center justify-center shadow-md border-2 border-white">
-            💖VS
+          <!-- 電競發光 VS 徽章 -->
+          <div class="vs-cyber font-cyber absolute left-1/2 top-1/2 z-10 px-2.5 py-1 rounded-lg bg-slate-950 text-amber-400 font-black text-xs flex items-center justify-center border-2 border-amber-400 tracking-wider">
+            ⚡VS
           </div>
 
-          <!-- 選項 B (蘇打藍) -->
-          <label for="inputB" class="group cursor-pointer block relative aspect-square rounded-3xl border-3 border-dashed border-sky-300 bg-sky-50/60 hover:bg-sky-100/60 transition overflow-hidden flex flex-col items-center justify-center text-center p-2">
+          <!-- 選項 B (電光藍方) -->
+          <label for="inputB" class="group cursor-pointer block relative aspect-square rounded-2xl border-2 border-dashed border-cyan-500/50 bg-cyan-950/20 hover:bg-cyan-950/40 hover:border-cyan-400 transition overflow-hidden flex flex-col items-center justify-center text-center p-2">
             <img id="previewB" class="hidden absolute inset-0 w-full h-full object-cover" />
             <div id="placeholderB" class="flex flex-col items-center">
-              <span class="w-11 h-11 rounded-2xl bg-white text-sky-500 shadow-sm border-2 border-sky-200 flex items-center justify-center font-black text-xl mb-2 group-hover:scale-110 group-hover:rotate-6 transition">🐳</span>
-              <span class="text-xs font-black text-sky-600">點我拍照 / 選圖</span>
-              <span class="text-[10px] font-bold text-sky-400 mt-0.5">選手 B</span>
+              <span class="w-11 h-11 rounded-xl bg-slate-900 text-cyan-400 border border-cyan-500/40 flex items-center justify-center font-black text-xl mb-2 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(6,182,212,0.5)] transition">⚡</span>
+              <span class="text-xs font-black text-cyan-400">上傳 / 拍攝</span>
+              <span class="font-cyber text-[10px] font-bold text-slate-400 mt-0.5">PLAYER B</span>
             </div>
-            <span class="absolute top-2.5 right-2.5 bg-sky-400 text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm border-2 border-white">B</span>
+            <span class="font-cyber absolute top-2.5 right-2.5 bg-cyan-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-md shadow-md border border-cyan-300/40 tracking-wider">P2 // B</span>
           </label>
           <input type="file" id="inputB" accept="image/*" capture="environment" onchange="handleImageSelect(event, 'B')" />
         </div>
       </div>
 
       <div>
-        <label class="inline-flex items-center gap-1.5 text-xs font-black text-amber-600 bg-amber-50 px-3 py-1 rounded-full mb-2">
-          <span>⏰</span> 3. 什麼時候開票揭曉？
+        <label class="inline-flex items-center gap-1.5 text-xs font-black text-amber-400 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-lg mb-2 tracking-wider">
+          <span>⏱️</span> 03. 設定結算倒數時間
         </label>
         <input type="datetime-local" id="pollDeadline"
-          class="w-full px-4 py-3 rounded-2xl bg-amber-50/60 border-2 border-amber-200 focus:border-pink-400 focus:bg-white outline-none transition font-bold text-stone-700 text-sm" />
+          class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 outline-none transition font-bold text-slate-100 text-sm" />
       </div>
 
       <button onclick="createPoll()"
-        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-black text-base border-b-4 border-rose-600 active:border-b-0 active:translate-y-1 transition-all flex items-center justify-center gap-2 shadow-md">
-        <span>✨ 做好了！產生投票連結</span>
+        class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-rose-600 via-purple-600 to-cyan-600 hover:from-rose-500 hover:via-purple-500 hover:to-cyan-500 text-white font-black text-base tracking-wider border border-white/20 shadow-[0_0_20px_rgba(168,85,247,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+        <span>🚀 開啟對決房間！產生連結</span>
       </button>
     </section>
 
@@ -138,81 +168,83 @@
     <!-- 視圖 2：進行投票 / 開票結果 (Vote View)      -->
     <!-- ========================================== -->
     <section id="voteView" class="hidden p-6 space-y-5">
-      <!-- 狀態與倒數計時列 -->
-      <div class="flex items-center justify-between bg-amber-50/80 px-4 py-2.5 rounded-2xl border-2 border-amber-200/80">
-        <span id="statusBadge" class="inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-600">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 投票中
+      <!-- 狀態與倒數計時 HUD 列 -->
+      <div class="flex items-center justify-between bg-slate-950/80 px-4 py-2.5 rounded-xl border border-slate-800">
+        <span id="statusBadge" class="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 對決進行中
         </span>
-        <div id="countdownTimer" class="text-xs font-black text-amber-700">
-          計算時間中...
+        <div id="countdownTimer" class="font-cyber text-xs font-bold text-amber-400 tracking-wider">
+          SYNCING...
         </div>
       </div>
 
       <!-- 投票題目 -->
-      <div class="bg-pink-50/70 border-2 border-pink-100 rounded-2xl py-3 px-4 text-center">
-        <h2 id="displayTitle" class="text-lg font-black text-stone-700 leading-snug">
-          載入題目中...
+      <div class="bg-slate-950/60 border border-slate-800 rounded-xl py-3 px-4 text-center relative overflow-hidden">
+        <div class="absolute left-0 top-0 bottom-0 w-1 bg-rose-500"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-1 bg-cyan-400"></div>
+        <h2 id="displayTitle" class="text-lg font-black text-white leading-snug tracking-wide">
+          載入對決主題中...
         </h2>
       </div>
 
       <!-- 雙圖對決區 -->
       <div class="grid grid-cols-2 gap-3.5 relative">
-        <!-- 卡片 A -->
+        <!-- 卡片 A (紅方) -->
         <div id="cardA" onclick="submitVote('A')"
-          class="cursor-pointer group relative rounded-3xl overflow-hidden border-3 border-pink-200 hover:border-pink-400 transition-all bg-white shadow-sm active:scale-[0.97]">
-          <div class="aspect-square w-full relative overflow-hidden bg-pink-50">
+          class="cursor-pointer group relative rounded-2xl overflow-hidden border-2 border-rose-500/40 hover:border-rose-400 transition-all bg-slate-950 shadow-lg active:scale-[0.97]">
+          <div class="aspect-square w-full relative overflow-hidden bg-slate-900">
             <img id="displayImgA" src="" alt="選項 A" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-            <span class="absolute top-2.5 left-2.5 bg-pink-400 text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow border-2 border-white">A</span>
+            <span class="font-cyber absolute top-2.5 left-2.5 bg-rose-600/90 backdrop-blur text-white text-[10px] font-black px-2.5 py-0.5 rounded-md shadow border border-rose-300/40">P1 // A</span>
             <!-- 勝出皇冠 -->
-            <div id="crownA" class="hidden absolute top-2 right-2 bg-amber-300 text-stone-800 text-xs font-black px-2.5 py-1 rounded-full shadow-md border-2 border-white animate-bounce">
-              👑 冠軍
+            <div id="crownA" class="hidden absolute top-2 right-2 bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-md shadow-[0_0_15px_rgba(250,204,21,0.8)] border border-white animate-bounce">
+              👑 MVP 勝出
             </div>
           </div>
-          <!-- 投票按鈕 / 結果條 -->
-          <div class="p-3 bg-white">
-            <div id="voteBtnA" class="w-full py-2 rounded-xl bg-pink-400 group-hover:bg-pink-500 text-white font-black text-xs text-center border-b-3 border-pink-600 transition">
-              ❤️ 選 A
+          <!-- 投票按鈕 / 血條結果 -->
+          <div class="p-3 bg-slate-900/95 border-t border-slate-800">
+            <div id="voteBtnA" class="w-full py-2 rounded-lg bg-rose-600 group-hover:bg-rose-500 text-white font-black text-xs text-center tracking-wider shadow-[0_0_12px_rgba(244,63,94,0.4)] transition">
+              🔥 投給 A 陣營
             </div>
             <div id="resultBarA" class="hidden space-y-1.5">
-              <div class="flex justify-between text-xs font-black">
-                <span class="text-pink-500" id="percentA">0%</span>
-                <span class="text-stone-400" id="countA">0 票</span>
+              <div class="flex justify-between items-baseline text-xs font-black">
+                <span class="font-cyber text-rose-400 text-sm" id="percentA">0%</span>
+                <span class="text-slate-400 text-[11px]" id="countA">0 票</span>
               </div>
-              <div class="w-full h-2.5 bg-pink-100 rounded-full overflow-hidden p-0.5">
-                <div id="progressA" class="h-full bg-pink-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-sm overflow-hidden p-0.5 border border-slate-700">
+                <div id="progressA" class="h-full bg-gradient-to-r from-rose-600 to-rose-400 rounded-sm transition-all duration-700 shadow-[0_0_8px_rgba(244,63,94,0.8)]" style="width: 0%"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 可愛漂浮 VS 徽章 -->
-        <div class="vs-float absolute left-1/2 top-[38%] z-10 px-2.5 py-1 rounded-full bg-amber-300 text-stone-800 font-black text-xs flex items-center justify-center shadow-md border-2 border-white pointer-events-none">
-          💖VS
+        <!-- 電競發光 VS 徽章 -->
+        <div class="vs-cyber font-cyber absolute left-1/2 top-[38%] z-10 px-2.5 py-1 rounded-lg bg-slate-950 text-amber-400 font-black text-xs flex items-center justify-center border-2 border-amber-400 pointer-events-none tracking-wider">
+          ⚡VS
         </div>
 
-        <!-- 卡片 B -->
+        <!-- 卡片 B (藍方) -->
         <div id="cardB" onclick="submitVote('B')"
-          class="cursor-pointer group relative rounded-3xl overflow-hidden border-3 border-sky-200 hover:border-sky-400 transition-all bg-white shadow-sm active:scale-[0.97]">
-          <div class="aspect-square w-full relative overflow-hidden bg-sky-50">
+          class="cursor-pointer group relative rounded-2xl overflow-hidden border-2 border-cyan-500/40 hover:border-cyan-400 transition-all bg-slate-950 shadow-lg active:scale-[0.97]">
+          <div class="aspect-square w-full relative overflow-hidden bg-slate-900">
             <img id="displayImgB" src="" alt="選項 B" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-            <span class="absolute top-2.5 left-2.5 bg-sky-400 text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow border-2 border-white">B</span>
+            <span class="font-cyber absolute top-2.5 left-2.5 bg-cyan-600/90 backdrop-blur text-white text-[10px] font-black px-2.5 py-0.5 rounded-md shadow border border-cyan-300/40">P2 // B</span>
             <!-- 勝出皇冠 -->
-            <div id="crownB" class="hidden absolute top-2 right-2 bg-amber-300 text-stone-800 text-xs font-black px-2.5 py-1 rounded-full shadow-md border-2 border-white animate-bounce">
-              👑 冠軍
+            <div id="crownB" class="hidden absolute top-2 right-2 bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-md shadow-[0_0_15px_rgba(250,204,21,0.8)] border border-white animate-bounce">
+              👑 MVP 勝出
             </div>
           </div>
-          <!-- 投票按鈕 / 結果條 -->
-          <div class="p-3 bg-white">
-            <div id="voteBtnB" class="w-full py-2 rounded-xl bg-sky-400 group-hover:bg-sky-500 text-white font-black text-xs text-center border-b-3 border-sky-600 transition">
-              💙 選 B
+          <!-- 投票按鈕 / 血條結果 -->
+          <div class="p-3 bg-slate-900/95 border-t border-slate-800">
+            <div id="voteBtnB" class="w-full py-2 rounded-lg bg-cyan-600 group-hover:bg-cyan-500 text-white font-black text-xs text-center tracking-wider shadow-[0_0_12px_rgba(6,182,212,0.4)] transition">
+              ⚡ 投給 B 陣營
             </div>
             <div id="resultBarB" class="hidden space-y-1.5">
-              <div class="flex justify-between text-xs font-black">
-                <span class="text-sky-500" id="percentB">0%</span>
-                <span class="text-stone-400" id="countB">0 票</span>
+              <div class="flex justify-between items-baseline text-xs font-black">
+                <span class="font-cyber text-cyan-400 text-sm" id="percentB">0%</span>
+                <span class="text-slate-400 text-[11px]" id="countB">0 票</span>
               </div>
-              <div class="w-full h-2.5 bg-sky-100 rounded-full overflow-hidden p-0.5">
-                <div id="progressB" class="h-full bg-sky-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-sm overflow-hidden p-0.5 border border-slate-700">
+                <div id="progressB" class="h-full bg-gradient-to-r from-cyan-600 to-cyan-400 rounded-sm transition-all duration-700 shadow-[0_0_8px_rgba(6,182,212,0.8)]" style="width: 0%"></div>
               </div>
             </div>
           </div>
@@ -220,28 +252,28 @@
       </div>
 
       <!-- 提示訊息 (已投票 / 尚未開票) -->
-      <div id="voteHint" class="hidden text-center text-xs font-bold text-pink-600 bg-pink-50 border-2 border-pink-200 py-2.5 px-4 rounded-2xl">
-        🎀 收到你的一票囉！時間到就會自動開票～
+      <div id="voteHint" class="hidden text-center text-xs font-bold text-cyan-300 bg-cyan-950/50 border border-cyan-500/40 py-2.5 px-4 rounded-xl">
+        🛡️ 戰力已鎖定！倒數歸零後將自動揭曉最終戰果
       </div>
 
       <!-- 分享與建立新投票按鈕區 -->
-      <div class="pt-2 space-y-2.5 border-t-2 border-dashed border-pink-100">
+      <div class="pt-2 space-y-2.5 border-t border-slate-800">
         <button onclick="copyShareLink()"
-          class="w-full py-3 px-4 rounded-2xl bg-amber-300 hover:bg-amber-400 text-stone-800 font-black text-sm border-b-4 border-amber-500 active:border-b-0 active:translate-y-1 transition-all flex items-center justify-center gap-2">
-          <span>💌 複製連結揪朋友一起選！</span>
+          class="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm tracking-wider shadow-[0_0_18px_rgba(250,204,21,0.35)] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+          <span>🔗 複製對戰連結召集隊友！</span>
         </button>
         <button onclick="resetToCreate()"
-          class="w-full py-2 px-4 rounded-xl bg-transparent hover:bg-pink-50 text-stone-400 hover:text-pink-500 font-bold text-xs transition">
-          🧸 我也要發起新的二選一
+          class="w-full py-2 px-4 rounded-xl bg-transparent hover:bg-slate-800/80 text-slate-400 hover:text-cyan-400 font-bold text-xs transition">
+          ⚔️ 開啟新的 1v1 對決房間
         </button>
       </div>
     </section>
 
   </main>
 
-  <!-- Toast 可愛提示氣泡 -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-stone-800/95 backdrop-blur text-white text-xs font-black px-5 py-3 rounded-full shadow-xl border-2 border-pink-300 opacity-0 pointer-events-none transition-all duration-300 z-50">
-    提示訊息
+  <!-- Toast 霓虹提示氣泡 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-md text-cyan-300 text-xs font-black px-5 py-3 rounded-xl shadow-[0_0_25px_rgba(6,182,212,0.35)] border border-cyan-400/60 opacity-0 pointer-events-none transition-all duration-300 z-50 tracking-wide">
+    系統提示訊息
   </div>
 
   <script>
@@ -288,7 +320,7 @@
       document.getElementById(viewId).classList.remove("hidden");
     }
 
-    function setLoading(isLoading, text = "努力傳送魔法中...") {
+    function setLoading(isLoading, text = "系統同步數據中...") {
       const overlay = document.getElementById("loadingOverlay");
       document.getElementById("loadingText").innerText = text;
       if (isLoading) {
@@ -355,14 +387,14 @@
       const title = document.getElementById("pollTitle").value.trim();
       const deadlineVal = document.getElementById("pollDeadline").value;
 
-      if (!title) return showToast("🥺 還沒寫下投票題目唷！");
-      if (!compressedBase64A || !compressedBase64B) return showToast("📸 要拍滿 A、B 兩張照片才能比較呀！");
-      if (!deadlineVal) return showToast("⏰ 記得設定開票時間唷！");
+      if (!title) return showToast("⚠️ 請先輸入對決主題！");
+      if (!compressedBase64A || !compressedBase64B) return showToast("⚠️ 紅藍雙陣營選手照片尚未登錄完畢！");
+      if (!deadlineVal) return showToast("⚠️ 請設定結算倒數時間！");
 
       const pollId = "P" + Date.now().toString(36).toUpperCase();
       const deadlineISO = new Date(deadlineVal).toISOString();
 
-      setLoading(true, "正在把照片存進雲端相簿...");
+      setLoading(true, "正在建立對決房間並上傳圖資...");
 
       try {
         const response = await fetch(GAS_API_URL, {
@@ -386,14 +418,14 @@
           } catch (e) {}
          
           currentPollId = pollId;
-          showToast("🎉 投票建立好囉！");
+          showToast("🔥 對決房間建立完成！");
           await loadPoll(pollId);
         } else {
-          showToast("💦 建立失敗：" + (result.error || "未知錯誤"));
+          showToast("❌ 建立失敗：" + (result.error || "未知錯誤"));
         }
       } catch (err) {
         console.error(err);
-        showToast("💦 網路好像斷線了，再試一次看看！");
+        showToast("❌ 網路連線異常，請重試！");
       } finally {
         setLoading(false);
       }
@@ -403,14 +435,14 @@
     // 3. 讀取投票資料 (GET ?poll=...)
     // ==========================================
     async function loadPoll(pollId) {
-      setLoading(true, "正在召喚選手登場...");
+      setLoading(true, "正在載入競技場選手資料...");
 
       try {
         const response = await fetch(`${GAS_API_URL}?poll=${encodeURIComponent(pollId)}`);
         const data = await response.json();
 
         if (data.error) {
-          showToast("💦 " + data.error);
+          showToast("❌ " + data.error);
           showView("createView");
           return;
         }
@@ -420,7 +452,7 @@
         showView("voteView");
       } catch (err) {
         console.error(err);
-        showToast("💦 找不到這個投票耶");
+        showToast("❌ 找不到該對決房間資料");
       } finally {
         setLoading(false);
       }
@@ -445,8 +477,8 @@
       if (isRevealed) {
         showRevealedState(data);
       } else {
-        document.getElementById("statusBadge").innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 投票中`;
-        document.getElementById("statusBadge").className = "inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-600";
+        document.getElementById("statusBadge").innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 對決進行中`;
+        document.getElementById("statusBadge").className = "inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
 
         if (hasVoted) {
           lockVotingUI(hasVoted);
@@ -468,13 +500,13 @@
     function updateCountdown(deadlineDate) {
       const timerEl = document.getElementById("countdownTimer");
       if (!deadlineDate) {
-        timerEl.innerText = "不限時間 ✨";
+        timerEl.innerText = "UNLIMITED ⚡";
         return false;
       }
 
       const diff = deadlineDate - new Date();
       if (diff <= 0) {
-        timerEl.innerText = "⏰ 時間到囉！";
+        timerEl.innerText = "TIME UP! 揭曉戰果";
         return true;
       }
 
@@ -482,17 +514,17 @@
       const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
       const secs = Math.floor((diff % (1000 * 60)) / 1000);
 
-      timerEl.innerText = `⏳ 倒數 ${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      timerEl.innerText = `⏱️ ${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       return false;
     }
 
     function unlockVotingUI() {
-      document.getElementById("cardA").classList.remove("opacity-60", "pointer-events-none");
-      document.getElementById("cardB").classList.remove("opacity-60", "pointer-events-none");
+      document.getElementById("cardA").classList.remove("opacity-40", "pointer-events-none");
+      document.getElementById("cardB").classList.remove("opacity-40", "pointer-events-none");
       document.getElementById("voteBtnA").classList.remove("hidden");
       document.getElementById("voteBtnB").classList.remove("hidden");
-      document.getElementById("voteBtnA").innerText = "❤️ 選 A";
-      document.getElementById("voteBtnB").innerText = "💙 選 B";
+      document.getElementById("voteBtnA").innerText = "🔥 投給 A 陣營";
+      document.getElementById("voteBtnB").innerText = "⚡ 投給 B 陣營";
       document.getElementById("resultBarA").classList.add("hidden");
       document.getElementById("resultBarB").classList.add("hidden");
       document.getElementById("voteHint").classList.add("hidden");
@@ -503,24 +535,24 @@
       document.getElementById("cardB").classList.add("pointer-events-none");
      
       if (votedChoice === "A") {
-        document.getElementById("cardA").classList.add("ring-4", "ring-pink-300");
-        document.getElementById("cardB").classList.add("opacity-50");
-        document.getElementById("voteBtnA").innerText = "💖 已投 A";
+        document.getElementById("cardA").classList.add("ring-2", "ring-rose-500", "neon-red-glow");
+        document.getElementById("cardB").classList.add("opacity-40");
+        document.getElementById("voteBtnA").innerText = "✅ 已鎖定 A 陣營";
       } else {
-        document.getElementById("cardB").classList.add("ring-4", "ring-sky-300");
-        document.getElementById("cardA").classList.add("opacity-50");
-        document.getElementById("voteBtnB").innerText = "💙 已投 B";
+        document.getElementById("cardB").classList.add("ring-2", "ring-cyan-400", "neon-cyan-glow");
+        document.getElementById("cardA").classList.add("opacity-40");
+        document.getElementById("voteBtnB").innerText = "✅ 已鎖定 B 陣營";
       }
       document.getElementById("voteHint").classList.remove("hidden");
     }
 
     function showRevealedState(data) {
-      document.getElementById("statusBadge").innerHTML = `🎊 開票結果`;
-      document.getElementById("statusBadge").className = "inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-pink-100 text-pink-600";
-      document.getElementById("countdownTimer").innerText = "投票圓滿結束 ✨";
+      document.getElementById("statusBadge").innerHTML = `🏆 最終結算戰報`;
+      document.getElementById("statusBadge").className = "inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40";
+      document.getElementById("countdownTimer").innerText = "MATCH ENDED";
 
-      document.getElementById("cardA").classList.remove("opacity-50", "opacity-60", "ring-pink-300");
-      document.getElementById("cardB").classList.remove("opacity-50", "opacity-60", "ring-sky-300");
+      document.getElementById("cardA").classList.remove("opacity-40", "ring-rose-500", "neon-red-glow");
+      document.getElementById("cardB").classList.remove("opacity-40", "ring-cyan-400", "neon-cyan-glow");
       document.getElementById("cardA").classList.add("pointer-events-none");
       document.getElementById("cardB").classList.add("pointer-events-none");
       document.getElementById("voteHint").classList.add("hidden");
@@ -551,10 +583,10 @@
       document.getElementById("crownB").classList.add("hidden");
       if (votesA > votesB) {
         document.getElementById("crownA").classList.remove("hidden");
-        document.getElementById("cardA").classList.add("ring-4", "ring-amber-300");
+        document.getElementById("cardA").classList.add("ring-2", "ring-amber-400", "neon-gold-glow");
       } else if (votesB > votesA) {
         document.getElementById("crownB").classList.remove("hidden");
-        document.getElementById("cardB").classList.add("ring-4", "ring-amber-300");
+        document.getElementById("cardB").classList.add("ring-2", "ring-amber-400", "neon-gold-glow");
       }
     }
 
@@ -564,10 +596,10 @@
     async function submitVote(choice) {
       if (!currentPollId) return;
       if (localStorage.getItem(`voted_${currentPollId}`)) {
-        return showToast("😊 你已經投過票囉！");
+        return showToast("⚠️ 你已經投過票，無法更改陣營！");
       }
 
-      setLoading(true, `正在把愛心送給選手 ${choice}...`);
+      setLoading(true, `正在為 ${choice} 陣營注入戰力...`);
 
       try {
         const response = await fetch(GAS_API_URL, {
@@ -583,15 +615,15 @@
         const result = await response.json();
         if (result.success) {
           localStorage.setItem(`voted_${currentPollId}`, choice);
-          showToast(`💖 成功投給 ${choice} 囉！`);
+          showToast(`⚡ 成功支援 ${choice} 陣營！`);
           lockVotingUI(choice);
         } else {
-          showToast("💦 " + (result.error || "投票失敗"));
+          showToast("❌ " + (result.error || "投票失敗"));
           await loadPoll(currentPollId);
         }
       } catch (err) {
         console.error(err);
-        showToast("💦 投票沒送出去，請再按一次！");
+        showToast("❌ 訊號傳送失敗，請再試一次！");
       } finally {
         setLoading(false);
       }
@@ -602,19 +634,19 @@
     // ==========================================
     async function handleSecretReveal() {
       if (!currentPollId) {
-        return showToast("👑 這是房主小皇冠！建立投票後連按 3 下可提前開票唷～");
+        return showToast("👑 房主管理員權限：建立房間後連點 3 下可強制提前結算！");
       }
 
       secretClickCount++;
       if (secretClickCount < 3) {
-        return showToast(`👑 再點 ${3 - secretClickCount} 下小皇冠就能提前開票！`);
+        return showToast(`👑 再點擊 ${3 - secretClickCount} 次皇冠即可強制開票！`);
       }
 
       secretClickCount = 0;
-      const confirmReveal = confirm("👑【房主小特權】要現在就提前結束投票並公布結果嗎？");
+      const confirmReveal = confirm("👑【房主管理員權限】確定要現在提前結束對決並公開戰果嗎？");
       if (!confirmReveal) return;
 
-      setLoading(true, "正在施展提前開票魔法...");
+      setLoading(true, "正在執行強制結算指令...");
 
       try {
         const response = await fetch(GAS_API_URL, {
@@ -628,12 +660,12 @@
 
         const result = await response.json();
         if (result.success) {
-          showToast("🎊 提前開票成功！");
+          showToast("🏆 強制開票成功！");
           await loadPoll(currentPollId);
         }
       } catch (err) {
         console.error(err);
-        showToast("💦 開票失敗了，再試一次看看！");
+        showToast("❌ 結算指令失敗，請再試一次！");
       } finally {
         setLoading(false);
       }
@@ -648,9 +680,9 @@
       const shareUrl = `${baseUrl}?poll=${currentPollId}`;
 
       navigator.clipboard.writeText(shareUrl).then(() => {
-        showToast("💌 專屬連結複製好啦！快貼給朋友吧～");
+        showToast("🔗 對決房間連結已複製！快傳給戰友吧！");
       }).catch(() => {
-        prompt("請長按複製以下網址分享給朋友：", shareUrl);
+        prompt("請複製以下對決網址分享：", shareUrl);
       });
     }
 
@@ -665,8 +697,8 @@
       document.getElementById("placeholderA").classList.remove("hidden");
       document.getElementById("previewB").classList.add("hidden");
       document.getElementById("placeholderB").classList.remove("hidden");
-      document.getElementById("cardA").classList.remove("ring-4", "ring-pink-300", "ring-amber-300");
-      document.getElementById("cardB").classList.remove("ring-4", "ring-sky-300", "ring-amber-300");
+      document.getElementById("cardA").classList.remove("ring-2", "ring-rose-500", "ring-amber-400", "neon-red-glow", "neon-gold-glow");
+      document.getElementById("cardB").classList.remove("ring-2", "ring-cyan-400", "ring-amber-400", "neon-cyan-glow", "neon-gold-glow");
      
       setDefaultDeadline();
       try {
@@ -677,3 +709,19 @@
   </script>
 </body>
 </html>
+<!-- do not change the markup -->
+<a href="#">
+  Checkout
+</a>
+
+<!-- 
+1. make look like a button
+2. change text color red on hover
+
+Cannot change html, only css.
+Look closely at
+-->  
+
+<div></div>
+<div></div>
+<div></div>
