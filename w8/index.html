@@ -1,1 +1,1505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEON ARCADE HUB - 霓虹街機中心</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #050814;
+            --bg-card: rgba(10, 16, 36, 0.80);
+            --primary: #00f0ff;
+            --secondary: #ff00aa;
+            --accent: #facc15;
+            --border-glow: rgba(0, 240, 255, 0.30);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+        [data-theme="matrix"] {
+            --bg-main: #030a05;
+            --bg-card: rgba(6, 22, 12, 0.84);
+            --primary: #00ff88;
+            --secondary: #aaff00;
+            --accent: #38bdf8;
+            --border-glow: rgba(0, 255, 136, 0.32);
+        }
+        [data-theme="solar"] {
+            --bg-main: #0f0706;
+            --bg-card: rgba(28, 12, 10, 0.84);
+            --primary: #ffaa00;
+            --secondary: #ff2a55;
+            --accent: #00f0ff;
+            --border-glow: rgba(255, 170, 0, 0.32);
+        }
 
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+            transition: background-color 0.25s ease;
+        }
+        .font-display {
+            font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
+        }
+        .neon-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            backdrop-filter: blur(8px);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .game-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 30px -10px var(--border-glow);
+        }
+        .neon-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #050814;
+            font-weight: 900;
+            transition: transform 0.14s ease, filter 0.14s ease;
+        }
+        .neon-btn:hover {
+            transform: translateY(-1px) scale(1.02);
+            filter: brightness(1.1);
+        }
+        .neon-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        .pill-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+        .pill-btn.active {
+            background: color-mix(in srgb, var(--primary) 18%, transparent);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .primary-text { color: var(--primary); }
+        .secondary-text { color: var(--secondary); }
+        .accent-text { color: var(--accent); }
+        .primary-border { border-color: var(--primary); }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .dpad-btn {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid var(--border-glow);
+            color: var(--primary);
+            backdrop-filter: blur(4px);
+        }
+        .dpad-btn:active {
+            background: color-mix(in srgb, var(--primary) 28%, transparent);
+            transform: scale(0.92);
+        }
+        .hub-grid-bg {
+            background-image:
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+        /* 小螢幕必要時允許大廳區域內部捲動 */
+        .hub-scroll {
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-glow) transparent;
+        }
+    </style>
+</head>
+<body class="hub-grid-bg flex flex-col" data-theme="cyberpunk">
+
+    <!-- ==================== 主畫面大廳 (HUB VIEW) ==================== -->
+    <div id="hubView" class="hub-scroll flex-1 flex flex-col max-w-6xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-5 gap-3 sm:gap-4 h-full">
+        <!-- 頂部工具列 -->
+        <header class="neon-card rounded-2xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center border primary-border bg-black/40 shrink-0">
+                    <svg class="w-6 h-6 primary-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="6" width="20" height="12" rx="4"/>
+                        <path d="M6 12h4M8 10v4"/>
+                        <circle cx="15" cy="11" r="1" fill="currentColor"/>
+                        <circle cx="17" cy="13" r="1" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display italic font-bold text-lg sm:text-2xl tracking-wide leading-none">
+                        <span class="primary-text">霓虹</span><span class="text-white">街機中心</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium mt-0.5">NEON ARCADE HUB • 60/120+ FPS 高幀率引擎</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- FPS 顯示開關 -->
+                <button id="toggleFpsBtn" class="pill-btn active px-3 py-1.5 rounded-xl text-xs font-display font-bold flex items-center gap-1.5" title="切換 FPS 顯示">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="hubFpsLabel">FPS：開</span>
+                </button>
+                <!-- 音效開關 -->
+                <button id="soundBtn" class="pill-btn active px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5" title="切換音效">
+                    <svg id="iconSoundOn" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <svg id="iconSoundOff" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                    <span id="soundLabel" class="hidden sm:inline">音效：開</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 主題切換與全域難度列 -->
+        <section class="neon-card rounded-2xl p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-center shrink-0">
+            <!-- 主題切換 -->
+            <div>
+                <div class="text-[11px] tracking-wider text-slate-400 font-bold mb-1.5">介面主題切換</div>
+                <div class="flex gap-2" id="themeGroup">
+                    <button data-theme-val="cyberpunk" class="pill-btn active flex-1 py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#00f0ff]"></span> 賽博龐克
+                    </button>
+                    <button data-theme-val="matrix" class="pill-btn flex-1 py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#00ff88]"></span> 駭客任務
+                    </button>
+                    <button data-theme-val="solar" class="pill-btn flex-1 py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#ffaa00]"></span> 日落熔岩
+                    </button>
+                </div>
+            </div>
+
+            <!-- 全域難度選擇 -->
+            <div>
+                <div class="text-[11px] tracking-wider text-slate-400 font-bold mb-1.5">全域難度選擇</div>
+                <div class="flex gap-2" id="diffGroup">
+                    <button data-diff="easy" class="pill-btn flex-1 py-1.5 px-2 rounded-xl text-xs font-bold">簡單</button>
+                    <button data-diff="normal" class="pill-btn active flex-1 py-1.5 px-2 rounded-xl text-xs font-bold">普通</button>
+                    <button data-diff="hard" class="pill-btn flex-1 py-1.5 px-2 rounded-xl text-xs font-bold">困難</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 遊戲選擇卡片區 -->
+        <main class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 flex-1 min-h-0">
+            <!-- 1. 極速漂移 -->
+            <div class="neon-card game-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                <div>
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-black/40 border border-white/10 primary-text">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L4 20l8-4 8 4L12 2z"/>
+                            </svg>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">彈幕射擊</span>
+                    </div>
+                    <h2 class="font-display font-bold text-lg sm:text-xl text-white mb-1">極速漂移</h2>
+                    <div class="text-[11px] font-display text-slate-400 -mt-1 mb-2">HYPER DRIFT</div>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-3">高幀率彈幕射擊，自動開火並包含追蹤者、砲塔、狙擊手與定期出現的 Boss。</p>
+                    <div class="text-[11px] text-slate-300 bg-black/35 rounded-xl px-2.5 py-1.5 border border-white/5">
+                        滑鼠 / WASD • <span class="primary-text font-bold">空白鍵 / 右鍵</span> 衝刺
+                    </div>
+                </div>
+                <div class="space-y-2.5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">最高分：</span>
+                        <span id="hs-drift" class="font-display font-bold text-base accent-text">0</span>
+                    </div>
+                    <button onclick="Hub.startGame('drift')" class="neon-btn w-full py-2.5 rounded-xl text-sm tracking-wider">開始遊戲</button>
+                </div>
+            </div>
+
+            <!-- 2. 霓虹貪食蛇 -->
+            <div class="neon-card game-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                <div>
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-black/40 border border-white/10 secondary-text">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 17h6a3 3 0 000-6H9a3 3 0 010-6h10"/>
+                                <circle cx="19" cy="5" r="1.5" fill="currentColor"/>
+                            </svg>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">經典街機</span>
+                    </div>
+                    <h2 class="font-display font-bold text-lg sm:text-xl text-white mb-1">霓虹貪食蛇</h2>
+                    <div class="text-[11px] font-display text-slate-400 -mt-1 mb-2">NEON SNAKE</div>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-3">經典升級版！吃食物觸發粒子爆炸特效，還有高分金色能量球等你搶食。</p>
+                    <div class="text-[11px] text-slate-300 bg-black/35 rounded-xl px-2.5 py-1.5 border border-white/5">
+                        方向鍵 / WASD • 支援手機滑動與按鈕
+                    </div>
+                </div>
+                <div class="space-y-2.5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">最高分：</span>
+                        <span id="hs-snake" class="font-display font-bold text-base accent-text">0</span>
+                    </div>
+                    <button onclick="Hub.startGame('snake')" class="neon-btn w-full py-2.5 rounded-xl text-sm tracking-wider">開始遊戲</button>
+                </div>
+            </div>
+
+            <!-- 3. 霓虹打磚塊 -->
+            <div class="neon-card game-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                <div>
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-black/40 border border-white/10 accent-text">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="3" y="4" width="5" height="3" rx="1"/>
+                                <rect x="9.5" y="4" width="5" height="3" rx="1"/>
+                                <rect x="16" y="4" width="5" height="3" rx="1"/>
+                                <rect x="6" y="9" width="5" height="3" rx="1"/>
+                                <rect x="13" y="9" width="5" height="3" rx="1"/>
+                                <circle cx="12" cy="15.5" r="2"/>
+                                <rect x="7" y="19" width="10" height="2.2" rx="1.1"/>
+                            </svg>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">節奏動作</span>
+                    </div>
+                    <h2 class="font-display font-bold text-lg sm:text-xl text-white mb-1">霓虹打磚塊</h2>
+                    <div class="text-[11px] font-display text-slate-400 -mt-1 mb-2">BRICK BREAKER</div>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-3">多層彩色磚塊搭配加分道具（多球、加寬擋板、緩速），擊碎全場過關。</p>
+                    <div class="text-[11px] text-slate-300 bg-black/35 rounded-xl px-2.5 py-1.5 border border-white/5">
+                        滑鼠 / 觸控滑動 • 左右方向鍵
+                    </div>
+                </div>
+                <div class="space-y-2.5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">最高分：</span>
+                        <span id="hs-breakout" class="font-display font-bold text-base accent-text">0</span>
+                    </div>
+                    <button onclick="Hub.startGame('breakout')" class="neon-btn w-full py-2.5 rounded-xl text-sm tracking-wider">開始遊戲</button>
+                </div>
+            </div>
+
+            <!-- 4. 賽博飛鳥 -->
+            <div class="neon-card game-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                <div>
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-black/40 border border-white/10 primary-text">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 12l6-4v8l-6-4z" fill="currentColor"/>
+                                <path d="M14 4v6M14 14v6M19 2v8M19 14v8"/>
+                            </svg>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">反應極限</span>
+                    </div>
+                    <h2 class="font-display font-bold text-lg sm:text-xl text-white mb-1">賽博飛鳥</h2>
+                    <div class="text-[11px] font-display text-slate-400 -mt-1 mb-2">FLAPPY CYBER</div>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-3">考驗瞬間反應！操控光翼飛鳥穿越高速移動的雷射閘門，挑戰最高連過紀錄。</p>
+                    <div class="text-[11px] text-slate-300 bg-black/35 rounded-xl px-2.5 py-1.5 border border-white/5">
+                        點擊畫面 / 觸控 / <span class="primary-text font-bold">空白鍵</span> 飛翔
+                    </div>
+                </div>
+                <div class="space-y-2.5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">最高分：</span>
+                        <span id="hs-flappy" class="font-display font-bold text-base accent-text">0</span>
+                    </div>
+                    <button onclick="Hub.startGame('flappy')" class="neon-btn w-full py-2.5 rounded-xl text-sm tracking-wider">開始遊戲</button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="text-center text-xs text-slate-500 py-1 shrink-0">
+            最高分自動儲存在瀏覽器中 • 遊戲中按 <span class="text-slate-300 font-bold">ESC</span> 或 <span class="text-slate-300 font-bold">P</span> 鍵可隨時暫停
+        </footer>
+    </div>
+
+    <!-- ==================== 遊戲遊玩畫面 (GAME VIEW) ==================== -->
+    <div id="gameView" class="hidden fixed inset-0 z-30 flex flex-col bg-black">
+        <!-- 遊戲內頂部 HUD -->
+        <div class="relative z-40 flex items-center justify-between px-3 sm:px-5 py-2 bg-black/80 border-b border-white/10 backdrop-blur-md shrink-0">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="Hub.returnToHub()" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 hover:text-white">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span class="hidden sm:inline">返回大廳</span>
+                </button>
+                <div class="font-display font-bold text-sm sm:text-base primary-text" id="activeGameTitle">遊戲</div>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div class="text-right">
+                    <div class="text-[9px] text-slate-400 font-bold leading-none">分數</div>
+                    <div id="hudScore" class="font-display font-bold text-lg sm:text-xl text-white leading-tight">0</div>
+                </div>
+                <div class="text-right hidden sm:block">
+                    <div class="text-[9px] text-slate-400 font-bold leading-none">最高分</div>
+                    <div id="hudHigh" class="font-display font-bold text-lg sm:text-xl accent-text leading-tight">0</div>
+                </div>
+                <div id="hudExtra" class="text-xs font-display font-bold secondary-text"></div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- 右上角即時 FPS 顯示 -->
+                <span id="fpsCounter" class="font-display text-[11px] font-bold px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">60 FPS</span>
+                <button onclick="Hub.togglePause()" class="pill-btn p-1.5 rounded-lg" title="暫停 (P / ESC)">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/>
+                    </svg>
+                </button>
+                <button onclick="Hub.restartGame()" class="pill-btn p-1.5 rounded-lg" title="再玩一次">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Canvas 主容器 -->
+        <div class="relative flex-1 w-full overflow-hidden">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- 貪食蛇手機觸控方向鍵 -->
+            <div id="snakeDpad" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 grid grid-cols-3 gap-2 w-40">
+                <div></div>
+                <button class="dpad-btn h-12 rounded-xl flex items-center justify-center font-bold" onclick="SnakeGame.setDir(0,-1)">▲</button>
+                <div></div>
+                <button class="dpad-btn h-12 rounded-xl flex items-center justify-center font-bold" onclick="SnakeGame.setDir(-1,0)">◀</button>
+                <button class="dpad-btn h-12 rounded-xl flex items-center justify-center font-bold" onclick="SnakeGame.setDir(0,1)">▼</button>
+                <button class="dpad-btn h-12 rounded-xl flex items-center justify-center font-bold" onclick="SnakeGame.setDir(1,0)">▶</button>
+            </div>
+
+            <!-- 極速漂移手機衝刺鍵 -->
+            <button id="driftDashBtn" onclick="DriftGame.triggerDash()" class="hidden fixed bottom-6 right-6 z-40 w-16 h-16 rounded-full dpad-btn font-bold text-xs tracking-wider border-2">
+                衝刺
+            </button>
+
+            <!-- 暫停覆蓋層 -->
+            <div id="pauseOverlay" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="neon-card rounded-3xl p-6 sm:p-8 max-w-xs w-full text-center">
+                    <h3 class="font-display font-bold text-3xl primary-text mb-5">已暫停</h3>
+                    <div class="flex flex-col gap-2.5">
+                        <button onclick="Hub.togglePause()" class="neon-btn py-2.5 rounded-xl text-sm tracking-wider">繼續遊戲</button>
+                        <button onclick="Hub.restartGame()" class="pill-btn py-2.5 rounded-xl text-sm font-bold text-white">再玩一次</button>
+                        <button onclick="Hub.returnToHub()" class="pill-btn py-2.5 rounded-xl text-sm font-bold">返回大廳</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 遊戲結束覆蓋層 -->
+            <div id="gameOverOverlay" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="neon-card rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center">
+                    <div id="newHighBadge" class="hidden inline-block mb-2 px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-xs font-bold tracking-wider">
+                        ★ 刷新最高紀錄！
+                    </div>
+                    <h3 class="font-display font-bold text-3xl secondary-text mb-4">遊戲結束</h3>
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <div class="bg-black/40 border border-white/10 rounded-xl p-3">
+                            <div class="text-[11px] text-slate-400 font-bold">本次分數</div>
+                            <div id="goScore" class="font-display text-2xl font-bold text-white">0</div>
+                        </div>
+                        <div class="bg-black/40 border border-white/10 rounded-xl p-3">
+                            <div class="text-[11px] text-slate-400 font-bold">最高分</div>
+                            <div id="goHigh" class="font-display text-2xl font-bold accent-text">0</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2.5">
+                        <button onclick="Hub.restartGame()" class="neon-btn py-3 rounded-xl text-base tracking-wider">再玩一次</button>
+                        <button onclick="Hub.returnToHub()" class="pill-btn py-2.5 rounded-xl text-sm font-bold text-white">返回大廳</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        // ============================================================
+        // 1. 主題設定、Web Audio API 電子音效與共用工具
+        // ============================================================
+        const THEMES = {
+            cyberpunk: { bg: '#050814', primary: '#00f0ff', secondary: '#ff00aa', accent: '#facc15', grid: 'rgba(0,240,255,0.06)' },
+            matrix:    { bg: '#030a05', primary: '#00ff88', secondary: '#aaff00', accent: '#38bdf8', grid: 'rgba(0,255,136,0.06)' },
+            solar:     { bg: '#0f0706', primary: '#ffaa00', secondary: '#ff2a55', accent: '#00f0ff', grid: 'rgba(255,170,0,0.06)' }
+        };
+
+        const DIFF_MULT = { easy: 0.78, normal: 1.0, hard: 1.32 };
+
+        const AudioSys = {
+            ctx: null,
+            enabled: true,
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            beep(freq, endFreq, dur, type = 'sine', vol = 0.08) {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur);
+                } catch (e) {}
+            },
+            play(sfx) {
+                switch (sfx) {
+                    case 'shoot':  this.beep(700 + Math.random()*120, 220, 0.04, 'triangle', 0.028); break;
+                    case 'hit':    this.beep(200, 60, 0.14, 'sawtooth', 0.1); break;
+                    case 'score':  this.beep(560, 880, 0.09, 'sine', 0.08); break;
+                    case 'bonus':  this.beep(620, 1240, 0.18, 'triangle', 0.11); break;
+                    case 'dash':   this.beep(260, 980, 0.12, 'sine', 0.09); break;
+                    case 'flap':   this.beep(320, 540, 0.07, 'sine', 0.06); break;
+                    case 'bounce': this.beep(420, 520, 0.05, 'triangle', 0.05); break;
+                    case 'laser':  this.beep(460, 130, 0.18, 'sawtooth', 0.065); break;
+                    case 'boss':   this.beep(150, 48, 0.4, 'sawtooth', 0.13); break;
+                    case 'over':   this.beep(240, 55, 0.35, 'sawtooth', 0.14); break;
+                }
+            }
+        };
+
+        // Canvas 初始化（高 DPI 自適應）
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        let W = 800, H = 600, dpr = 1;
+
+        function resizeCanvas() {
+            const parent = canvas.parentElement;
+            W = Math.max(320, parent.clientWidth || window.innerWidth);
+            H = Math.max(320, parent.clientHeight || window.innerHeight - 56);
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = W * dpr;
+            canvas.height = H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // 共用輸入狀態
+        const keys = {};
+        const pointer = { x: W / 2, y: H / 2, active: false, down: false };
+        const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+        window.addEventListener('keydown', (e) => {
+            const k = e.key.toLowerCase();
+            keys[k] = true;
+            if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k) && Hub.activeGame) {
+                e.preventDefault();
+            }
+            if ((k === 'p' || k === 'escape') && Hub.activeGame && !Hub.isGameOver) {
+                Hub.togglePause();
+                return;
+            }
+            if (Hub.activeGame && !Hub.paused && !Hub.isGameOver && Hub.activeGame.onKeyDown) {
+                Hub.activeGame.onKeyDown(k);
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const r = canvas.getBoundingClientRect();
+            pointer.x = e.clientX - r.left;
+            pointer.y = e.clientY - r.top;
+            pointer.active = true;
+        });
+        canvas.addEventListener('mousedown', (e) => {
+            const r = canvas.getBoundingClientRect();
+            pointer.x = e.clientX - r.left;
+            pointer.y = e.clientY - r.top;
+            pointer.down = true;
+            if (e.button === 2 && Hub.activeGame && Hub.activeGame.id === 'drift' && !Hub.paused && !Hub.isGameOver) {
+                DriftGame.triggerDash();
+                return;
+            }
+            if (Hub.activeGame && !Hub.paused && !Hub.isGameOver && Hub.activeGame.onPointerDown) {
+                Hub.activeGame.onPointerDown(pointer.x, pointer.y);
+            }
+        });
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+        window.addEventListener('mouseup', () => { pointer.down = false; });
+
+        let touchStartX = 0, touchStartY = 0;
+        canvas.addEventListener('touchstart', (e) => {
+            const r = canvas.getBoundingClientRect();
+            const t = e.touches[0];
+            pointer.x = t.clientX - r.left;
+            pointer.y = t.clientY - r.top;
+            touchStartX = pointer.x;
+            touchStartY = pointer.y;
+            pointer.active = true;
+            pointer.down = true;
+            if (Hub.activeGame && !Hub.paused && !Hub.isGameOver && Hub.activeGame.onPointerDown) {
+                Hub.activeGame.onPointerDown(pointer.x, pointer.y);
+            }
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+            const r = canvas.getBoundingClientRect();
+            const t = e.touches[0];
+            pointer.x = t.clientX - r.left;
+            pointer.y = t.clientY - r.top;
+            pointer.active = true;
+        }, { passive: true });
+        canvas.addEventListener('touchend', (e) => {
+            pointer.down = false;
+            const r = canvas.getBoundingClientRect();
+            const t = e.changedTouches[0];
+            const dx = (t.clientX - r.left) - touchStartX;
+            const dy = (t.clientY - r.top) - touchStartY;
+            if (Hub.activeGame && !Hub.paused && !Hub.isGameOver && Hub.activeGame.onSwipe) {
+                if (Math.abs(dx) > 28 || Math.abs(dy) > 28) Hub.activeGame.onSwipe(dx, dy);
+            }
+        }, { passive: true });
+
+        // 輕量化粒子系統（不使用 shadowBlur 以維持 120 FPS）
+        let particles = [];
+        function burst(x, y, color, count = 12, speed = 220) {
+            for (let i = 0; i < count; i++) {
+                if (particles.length > 240) break;
+                const a = Math.random() * Math.PI * 2;
+                const sp = (0.3 + Math.random() * 0.7) * speed;
+                particles.push({
+                    x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                    life: 0.25 + Math.random() * 0.35, maxLife: 0.6,
+                    size: 2.5 + Math.random() * 3, color
+                });
+            }
+        }
+        function updateParticles(dt) {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vx *= 0.95;
+                p.vy *= 0.95;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+        function drawParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // ============================================================
+        // 2. 遊戲 1：極速漂移 (Hyper Drift) - 彈幕射擊
+        //    敵人種類：追蹤者 (chaser)、砲塔 (turret)、狙擊手 (sniper) 與 Boss
+        // ============================================================
+        const DriftGame = window.DriftGame = {
+            id: 'drift',
+            title: '極速漂移',
+            score: 0, hp: 4, mult: 1, combo: 0, comboT: 0, shake: 0,
+            wave: 1, waveT: 0, bossActive: false,
+            player: null, pBullets: [], eBullets: [], lasers: [], enemies: [], stars: [], spawnT: 0,
+            init() {
+                this.score = 0; this.hp = 4; this.mult = 1; this.combo = 0; this.comboT = 0;
+                this.shake = 0; this.wave = 1; this.waveT = 0; this.bossActive = false;
+                this.spawnT = 0.5;
+                this.pBullets = []; this.eBullets = []; this.lasers = []; this.enemies = []; particles = [];
+                this.player = { x: W / 2, y: H * 0.78, r: 12, invuln: 0, dashT: 0, dashCd: 0, fireT: 0, dx: 0, dy: -1, trail: [] };
+                this.stars = Array.from({ length: 90 }, () => ({
+                    x: Math.random() * W, y: Math.random() * H,
+                    sp: 50 + Math.random() * 190, sz: 1 + Math.random() * 1.8
+                }));
+                document.getElementById('driftDashBtn').classList.toggle('hidden', !isTouch);
+                Hub.setHud(0, `W1 | 生命 ${this.hp} | x1`);
+            },
+            triggerDash() {
+                const p = this.player;
+                if (!p || p.dashCd > 0 || p.dashT > 0 || Hub.paused || Hub.isGameOver) return;
+                let ix = 0, iy = 0;
+                if (keys['w'] || keys['arrowup']) iy -= 1;
+                if (keys['s'] || keys['arrowdown']) iy += 1;
+                if (keys['a'] || keys['arrowleft']) ix -= 1;
+                if (keys['d'] || keys['arrowright']) ix += 1;
+                if (ix === 0 && iy === 0 && pointer.active) { ix = pointer.x - p.x; iy = pointer.y - p.y; }
+                const len = Math.hypot(ix, iy);
+                p.dx = len > 2 ? ix / len : 0;
+                p.dy = len > 2 ? iy / len : -1;
+                p.dashT = 0.16; p.dashCd = 1.4; p.invuln = Math.max(p.invuln, 0.24);
+                AudioSys.play('dash');
+                burst(p.x, p.y, Hub.theme().primary, 10, 200);
+            },
+            onKeyDown(k) {
+                if (k === ' ' || k === 'shift') this.triggerDash();
+            },
+            spawnBoss() {
+                this.bossActive = true;
+                const d = DIFF_MULT[Hub.difficulty];
+                const hp = Math.round((75 + this.wave * 25) * d);
+                this.enemies.push({
+                    type: 'boss', x: W / 2, y: -70, ty: 105, vx: 115 * d, vy: 65,
+                    r: 40, hp, maxHp: hp, ft: 0.9, ph: 0, color: '#ff2a55', pts: 1500
+                });
+                AudioSys.play('boss');
+            },
+            update(dt) {
+                const d = DIFF_MULT[Hub.difficulty];
+                const t = Hub.theme();
+                const p = this.player;
+
+                if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 30);
+                if (this.combo > 0) {
+                    this.comboT -= dt;
+                    if (this.comboT <= 0) { this.combo = 0; this.mult = 1; }
+                }
+                for (let s of this.stars) {
+                    s.y += s.sp * dt;
+                    if (s.y > H) { s.y = -4; s.x = Math.random() * W; }
+                }
+                if (p.invuln > 0) p.invuln -= dt;
+                if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
+
+                // 移動與衝刺
+                if (p.dashT > 0) {
+                    p.dashT -= dt;
+                    p.x += p.dx * 920 * dt;
+                    p.y += p.dy * 920 * dt;
+                } else {
+                    let ix = 0, iy = 0;
+                    if (keys['w'] || keys['arrowup']) iy -= 1;
+                    if (keys['s'] || keys['arrowdown']) iy += 1;
+                    if (keys['a'] || keys['arrowleft']) ix -= 1;
+                    if (keys['d'] || keys['arrowright']) ix += 1;
+                    if (ix !== 0 || iy !== 0) {
+                        const l = Math.hypot(ix, iy);
+                        p.x += (ix / l) * 440 * dt;
+                        p.y += (iy / l) * 440 * dt;
+                        pointer.active = false;
+                    } else if (pointer.active) {
+                        const k = 1 - Math.exp(-16 * dt);
+                        p.x += (pointer.x - p.x) * k;
+                        p.y += (pointer.y - p.y) * k;
+                    }
+                }
+                p.x = Math.max(18, Math.min(W - 18, p.x));
+                p.y = Math.max(18, Math.min(H - 18, p.y));
+                p.trail.push({ x: p.x, y: p.y, dash: p.dashT > 0 });
+                if (p.trail.length > 8) p.trail.shift();
+
+                // 自動射擊
+                p.fireT -= dt;
+                if (p.fireT <= 0) {
+                    p.fireT = 0.095;
+                    AudioSys.play('shoot');
+                    this.pBullets.push({ x: p.x - 7, y: p.y - 10, vx: 0, vy: -980 });
+                    this.pBullets.push({ x: p.x + 7, y: p.y - 10, vx: 0, vy: -980 });
+                }
+
+                // 波次與 Boss
+                if (!this.bossActive) {
+                    this.waveT += dt;
+                    if (this.waveT >= 16) {
+                        this.wave++;
+                        this.waveT = 0;
+                        if (this.wave % 3 === 0) this.spawnBoss();
+                    }
+                    this.spawnT -= dt;
+                    if (this.spawnT <= 0) {
+                        this.spawnT = Math.max(0.4, (1.2 - this.wave * 0.08) / d);
+                        const roll = Math.random();
+                        const x = 35 + Math.random() * (W - 70);
+                        if (roll < 0.45) {
+                            // 追蹤者
+                            this.enemies.push({ type: 'chaser', x, y: -25, vx: 0, vy: 115 * d, r: 14, hp: 2, color: t.secondary, pts: 100 });
+                        } else if (roll < 0.76) {
+                            // 砲塔
+                            this.enemies.push({ type: 'turret', x, y: -25, vx: (Math.random() - 0.5) * 60, vy: 65, ty: 80 + Math.random() * H * 0.28, r: 18, hp: 4, ft: 1.0, ph: 0, color: t.accent, pts: 200 });
+                        } else {
+                            // 狙擊手（雷射預警）
+                            this.enemies.push({ type: 'sniper', x, y: -25, vx: 0, vy: 80, ty: 65 + Math.random() * 80, r: 16, hp: 3, ft: 1.5, color: '#fde047', pts: 220 });
+                        }
+                    }
+                }
+
+                // 更新玩家子彈
+                for (let i = this.pBullets.length - 1; i >= 0; i--) {
+                    const b = this.pBullets[i];
+                    b.y += b.vy * dt;
+                    if (b.y < -20) this.pBullets.splice(i, 1);
+                }
+
+                // 更新敵人
+                for (let i = this.enemies.length - 1; i >= 0; i--) {
+                    const e = this.enemies[i];
+                    if (e.type === 'chaser') {
+                        const a = Math.atan2(p.y - e.y, p.x - e.x);
+                        e.vx += (Math.cos(a) * 165 * d - e.vx) * 2.5 * dt;
+                        e.vy += (Math.sin(a) * 165 * d - e.vy) * 2.5 * dt;
+                        e.x += e.vx * dt; e.y += e.vy * dt;
+                    } else if (e.type === 'turret') {
+                        if (e.y < e.ty) e.y += e.vy * dt;
+                        e.x += e.vx * dt;
+                        if (e.x < 30 || e.x > W - 30) e.vx *= -1;
+                        e.ft -= dt;
+                        if (e.ft <= 0) {
+                            e.ft = 1.65 / d;
+                            const n = Hub.difficulty === 'hard' ? 10 : 7;
+                            for (let k = 0; k < n; k++) {
+                                const a = e.ph + (Math.PI * 2 / n) * k;
+                                this.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 190 * d, vy: Math.sin(a) * 190 * d, r: 5 });
+                            }
+                            e.ph += 0.35;
+                        }
+                    } else if (e.type === 'sniper') {
+                        if (e.y < e.ty) e.y += e.vy * dt;
+                        e.ft -= dt;
+                        if (e.ft <= 0) {
+                            e.ft = 2.8 / d;
+                            const ang = Math.atan2(p.y - e.y, p.x - e.x);
+                            this.lasers.push({ x: e.x, y: e.y, angle: ang, warn: 0.7, active: 0.2 });
+                        }
+                    } else if (e.type === 'boss') {
+                        if (e.y < e.ty) e.y += e.vy * dt;
+                        else {
+                            e.x += e.vx * dt;
+                            if (e.x < 80 || e.x > W - 80) e.vx *= -1;
+                        }
+                        e.ft -= dt;
+                        if (e.ft <= 0) {
+                            e.ft = 0.24 / Math.min(1.2, d);
+                            e.ph += 0.34;
+                            for (let k = 0; k < 4; k++) {
+                                const a = e.ph + (Math.PI * 2 / 4) * k;
+                                this.eBullets.push({ x: e.x, y: e.y + 12, vx: Math.cos(a) * 225 * d, vy: Math.sin(a) * 225 * d, r: 6 });
+                            }
+                        }
+                    }
+
+                    if (e.y > H + 50 && e.type !== 'boss') { this.enemies.splice(i, 1); continue; }
+
+                    // 玩家子彈擊中敵人
+                    let dead = false;
+                    for (let j = this.pBullets.length - 1; j >= 0; j--) {
+                        const b = this.pBullets[j];
+                        if ((b.x - e.x) ** 2 + (b.y - e.y) ** 2 < (e.r + 6) ** 2) {
+                            e.hp--; this.pBullets.splice(j, 1);
+                            burst(b.x, b.y, t.primary, 3, 120);
+                            if (e.hp <= 0) {
+                                this.combo++; this.comboT = 3;
+                                this.mult = this.combo >= 20 ? 8 : this.combo >= 10 ? 4 : this.combo >= 4 ? 2 : 1;
+                                this.score += e.pts * this.mult;
+                                AudioSys.play('hit');
+                                burst(e.x, e.y, e.color, e.type === 'boss' ? 42 : 14, e.type === 'boss' ? 350 : 230);
+                                this.shake = Math.max(this.shake, e.type === 'boss' ? 14 : 5);
+                                if (e.type === 'boss') {
+                                    this.bossActive = false;
+                                    this.eBullets = [];
+                                    this.lasers = [];
+                                }
+                                this.enemies.splice(i, 1);
+                                dead = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!dead && p.invuln <= 0 && (p.x - e.x) ** 2 + (p.y - e.y) ** 2 < (p.r + e.r - 3) ** 2) {
+                        this.hurtPlayer();
+                    }
+                }
+
+                // 更新敵人子彈
+                for (let i = this.eBullets.length - 1; i >= 0; i--) {
+                    const b = this.eBullets[i];
+                    b.x += b.vx * dt; b.y += b.vy * dt;
+                    if (b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) { this.eBullets.splice(i, 1); continue; }
+                    if (p.invuln <= 0 && (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < (p.r * 0.65 + b.r) ** 2) {
+                        this.eBullets.splice(i, 1);
+                        this.hurtPlayer();
+                    }
+                }
+
+                // 更新狙擊手雷射
+                for (let i = this.lasers.length - 1; i >= 0; i--) {
+                    const l = this.lasers[i];
+                    if (l.warn > 0) {
+                        l.warn -= dt;
+                        if (l.warn <= 0) { AudioSys.play('laser'); this.shake = Math.max(this.shake, 4); }
+                    } else {
+                        l.active -= dt;
+                        if (p.invuln <= 0) {
+                            const dx = Math.cos(l.angle), dy = Math.sin(l.angle);
+                            const px = p.x - l.x, py = p.y - l.y;
+                            if (px * dx + py * dy > 0 && Math.abs(px * -dy + py * dx) < p.r + 6) {
+                                this.hurtPlayer();
+                            }
+                        }
+                        if (l.active <= 0) this.lasers.splice(i, 1);
+                    }
+                }
+
+                updateParticles(dt);
+                Hub.setHud(this.score, `W${this.wave} | ${'♥'.repeat(Math.max(0, this.hp))} | x${this.mult}`);
+            },
+            hurtPlayer() {
+                this.hp--; this.player.invuln = 1.25; this.combo = 0; this.mult = 1; this.shake = 12;
+                AudioSys.play('hit');
+                burst(this.player.x, this.player.y, '#ff2a55', 20, 260);
+                if (this.hp <= 0) Hub.gameOver(this.score);
+            },
+            render() {
+                const t = Hub.theme();
+                ctx.fillStyle = t.bg;
+                ctx.fillRect(0, 0, W, H);
+                ctx.save();
+                if (this.shake > 0.3) ctx.translate((Math.random() - 0.5) * this.shake * 2, (Math.random() - 0.5) * this.shake * 2);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                for (let s of this.stars) ctx.fillRect(s.x, s.y, s.sz, s.sz * 1.8);
+
+                // 狙擊雷射
+                for (let l of this.lasers) {
+                    const ex = l.x + Math.cos(l.angle) * (W + H);
+                    const ey = l.y + Math.sin(l.angle) * (W + H);
+                    if (l.warn > 0) {
+                        ctx.strokeStyle = 'rgba(253,224,71,0.5)';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([8, 8]);
+                        ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(ex, ey); ctx.stroke();
+                        ctx.setLineDash([]);
+                    } else {
+                        ctx.strokeStyle = 'rgba(253,224,71,0.3)';
+                        ctx.lineWidth = 20;
+                        ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(ex, ey); ctx.stroke();
+                        ctx.strokeStyle = '#fef08a';
+                        ctx.lineWidth = 6;
+                        ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(ex, ey); ctx.stroke();
+                    }
+                }
+
+                // 玩家軌跡
+                const p = this.player;
+                for (let i = 0; i < p.trail.length; i++) {
+                    const tr = p.trail[i];
+                    ctx.globalAlpha = (i / p.trail.length) * (tr.dash ? 0.55 : 0.22);
+                    ctx.fillStyle = t.primary;
+                    ctx.beginPath(); ctx.arc(tr.x, tr.y, p.r * (i / p.trail.length), 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+
+                // 衝刺冷卻環
+                if (p.dashCd > 0) {
+                    const pct = 1 - p.dashCd / 1.4;
+                    ctx.strokeStyle = t.accent;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 20, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+                    ctx.stroke();
+                }
+
+                // 玩家戰機（半透明疊層發光）
+                if (!(p.invuln > 0 && Math.floor(p.invuln * 18) % 2 === 0)) {
+                    ctx.fillStyle = t.primary;
+                    ctx.globalAlpha = 0.22;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 20, 0, Math.PI * 2); ctx.fill();
+                    ctx.globalAlpha = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y - 15); ctx.lineTo(p.x + 12, p.y + 12);
+                    ctx.lineTo(p.x, p.y + 6); ctx.lineTo(p.x - 12, p.y + 12);
+                    ctx.closePath(); ctx.fill();
+                }
+
+                // 玩家子彈
+                ctx.fillStyle = '#fff';
+                for (let b of this.pBullets) ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+
+                // 敵人
+                for (let e of this.enemies) {
+                    ctx.fillStyle = e.color;
+                    ctx.globalAlpha = 0.2;
+                    ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, 0, Math.PI * 2); ctx.fill();
+                    ctx.globalAlpha = 1;
+                    ctx.beginPath();
+                    if (e.type === 'turret') {
+                        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+                    } else if (e.type === 'sniper') {
+                        ctx.moveTo(e.x, e.y - e.r); ctx.lineTo(e.x + e.r, e.y);
+                        ctx.lineTo(e.x, e.y + e.r); ctx.lineTo(e.x - e.r, e.y);
+                        ctx.closePath(); ctx.fill();
+                    } else if (e.type === 'boss') {
+                        for (let k = 0; k < 6; k++) {
+                            const a = (Math.PI / 3) * k;
+                            const px = e.x + Math.cos(a) * e.r, py = e.y + Math.sin(a) * e.r;
+                            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        }
+                        ctx.closePath(); ctx.fill();
+                        // Boss 血條
+                        const bw = 96;
+                        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                        ctx.fillRect(e.x - bw / 2, e.y - e.r - 16, bw, 7);
+                        ctx.fillStyle = '#ff2a55';
+                        ctx.fillRect(e.x - bw / 2, e.y - e.r - 16, bw * Math.max(0, e.hp / e.maxHp), 7);
+                    } else {
+                        ctx.moveTo(e.x, e.y + e.r); ctx.lineTo(e.x + e.r, e.y - e.r); ctx.lineTo(e.x - e.r, e.y - e.r);
+                        ctx.closePath(); ctx.fill();
+                    }
+                }
+
+                // 敵人子彈
+                for (let b of this.eBullets) {
+                    ctx.fillStyle = t.secondary;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); ctx.fill();
+                }
+
+                drawParticles();
+                ctx.restore();
+            }
+        };
+
+        // ============================================================
+        // 3. 遊戲 2：霓虹貪食蛇 (Neon Snake)
+        // ============================================================
+        const SnakeGame = window.SnakeGame = {
+            id: 'snake',
+            title: '霓虹貪食蛇',
+            cols: 20, rows: 20, cell: 20, ox: 0, oy: 0,
+            snake: [], dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 },
+            food: null, golden: null, goldenT: 0,
+            score: 0, timer: 0, interval: 0.11,
+            init() {
+                this.score = 0; this.timer = 0; particles = [];
+                this.snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+                this.dir = { x: 1, y: 0 }; this.nextDir = { x: 1, y: 0 };
+                this.golden = null; this.goldenT = 0;
+                const d = Hub.difficulty;
+                this.interval = d === 'easy' ? 0.14 : d === 'hard' ? 0.075 : 0.105;
+                this.spawnFood();
+                document.getElementById('snakeDpad').classList.remove('hidden');
+                Hub.setHud(0, '穿牆模式');
+            },
+            setDir(x, y) {
+                if (x !== 0 && this.dir.x === 0) this.nextDir = { x, y: 0 };
+                else if (y !== 0 && this.dir.y === 0) this.nextDir = { x: 0, y };
+            },
+            onKeyDown(k) {
+                if (k === 'arrowup' || k === 'w') this.setDir(0, -1);
+                if (k === 'arrowdown' || k === 's') this.setDir(0, 1);
+                if (k === 'arrowleft' || k === 'a') this.setDir(-1, 0);
+                if (k === 'arrowright' || k === 'd') this.setDir(1, 0);
+            },
+            onSwipe(dx, dy) {
+                if (Math.abs(dx) > Math.abs(dy)) this.setDir(dx > 0 ? 1 : -1, 0);
+                else this.setDir(0, dy > 0 ? 1 : -1);
+            },
+            spawnFood() {
+                let pos;
+                do {
+                    pos = { x: Math.floor(Math.random() * this.cols), y: Math.floor(Math.random() * this.rows) };
+                } while (this.snake.some(s => s.x === pos.x && s.y === pos.y));
+                this.food = pos;
+                if (!this.golden && Math.random() < 0.25) {
+                    let g;
+                    do {
+                        g = { x: Math.floor(Math.random() * this.cols), y: Math.floor(Math.random() * this.rows) };
+                    } while (this.snake.some(s => s.x === g.x && s.y === g.y) || (g.x === this.food.x && g.y === this.food.y));
+                    this.golden = g; this.goldenT = 6;
+                }
+            },
+            update(dt) {
+                const t = Hub.theme();
+                if (this.golden) {
+                    this.goldenT -= dt;
+                    if (this.goldenT <= 0) this.golden = null;
+                }
+                this.timer += dt;
+                if (this.timer >= this.interval) {
+                    this.timer = 0;
+                    this.dir = { ...this.nextDir };
+                    let hx = (this.snake[0].x + this.dir.x + this.cols) % this.cols;
+                    let hy = (this.snake[0].y + this.dir.y + this.rows) % this.rows;
+
+                    if (this.snake.some(s => s.x === hx && s.y === hy)) {
+                        AudioSys.play('over'); Hub.gameOver(this.score); return;
+                    }
+                    this.snake.unshift({ x: hx, y: hy });
+
+                    const cx = this.ox + (hx + 0.5) * this.cell;
+                    const cy = this.oy + (hy + 0.5) * this.cell;
+                    if (hx === this.food.x && hy === this.food.y) {
+                        this.score += 10; AudioSys.play('score'); burst(cx, cy, t.secondary, 14, 190);
+                        this.spawnFood();
+                    } else if (this.golden && hx === this.golden.x && hy === this.golden.y) {
+                        this.score += 25; AudioSys.play('bonus'); burst(cx, cy, t.accent, 20, 240);
+                        this.golden = null;
+                    } else {
+                        this.snake.pop();
+                    }
+                    Hub.setHud(this.score, `長度 ${this.snake.length}`);
+                }
+                updateParticles(dt);
+            },
+            render() {
+                const t = Hub.theme();
+                ctx.fillStyle = t.bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const padBottom = isTouch ? 155 : 24;
+                const boardSize = Math.min(W - 24, H - padBottom - 20);
+                this.cell = Math.floor(boardSize / this.cols);
+                const bw = this.cell * this.cols;
+                const bh = this.cell * this.rows;
+                this.ox = Math.floor((W - bw) / 2);
+                this.oy = Math.floor((H - padBottom - bh) / 2 + 12);
+
+                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                ctx.fillRect(this.ox, this.oy, bw, bh);
+                ctx.strokeStyle = t.grid; ctx.lineWidth = 1;
+                for (let i = 0; i <= this.cols; i++) {
+                    ctx.beginPath(); ctx.moveTo(this.ox + i * this.cell, this.oy); ctx.lineTo(this.ox + i * this.cell, this.oy + bh); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(this.ox, this.oy + i * this.cell); ctx.lineTo(this.ox + bw, this.oy + i * this.cell); ctx.stroke();
+                }
+                ctx.strokeStyle = t.primary; ctx.lineWidth = 2;
+                ctx.strokeRect(this.ox, this.oy, bw, bh);
+
+                if (this.food) {
+                    const fx = this.ox + (this.food.x + 0.5) * this.cell;
+                    const fy = this.oy + (this.food.y + 0.5) * this.cell;
+                    ctx.fillStyle = t.secondary;
+                    ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(fx, fy, this.cell * 0.6, 0, Math.PI * 2); ctx.fill();
+                    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(fx, fy, this.cell * 0.36, 0, Math.PI * 2); ctx.fill();
+                }
+                if (this.golden) {
+                    const gx = this.ox + (this.golden.x + 0.5) * this.cell;
+                    const gy = this.oy + (this.golden.y + 0.5) * this.cell;
+                    ctx.fillStyle = t.accent;
+                    ctx.beginPath(); ctx.arc(gx, gy, this.cell * 0.42, 0, Math.PI * 2); ctx.fill();
+                }
+
+                for (let i = this.snake.length - 1; i >= 0; i--) {
+                    const s = this.snake[i];
+                    const x = this.ox + s.x * this.cell + 2;
+                    const y = this.oy + s.y * this.cell + 2;
+                    const sz = this.cell - 4;
+                    ctx.fillStyle = t.primary;
+                    ctx.globalAlpha = i === 0 ? 1 : Math.max(0.35, 1 - i * 0.04);
+                    ctx.fillRect(x, y, sz, sz);
+                }
+                ctx.globalAlpha = 1;
+                drawParticles();
+            }
+        };
+
+        // ============================================================
+        // 4. 遊戲 3：霓虹打磚塊 (Brick Breaker)
+        // ============================================================
+        const BreakoutGame = window.BreakoutGame = {
+            id: 'breakout',
+            title: '霓虹打磚塊',
+            score: 0, level: 1, lives: 3,
+            paddle: { x: 0, y: 0, w: 120, h: 14, wideT: 0 },
+            balls: [], bricks: [], powerups: [], slowT: 0,
+            init() {
+                this.score = 0; this.level = 1; this.lives = 3; this.slowT = 0;
+                this.powerups = []; particles = [];
+                this.paddle = { x: W / 2, y: H - 55, w: Math.min(130, W * 0.25), h: 14, wideT: 0 };
+                this.buildLevel();
+                this.resetBall();
+                Hub.setHud(0, `第 ${this.level} 關 | ${'♥'.repeat(this.lives)}`);
+            },
+            buildLevel() {
+                this.bricks = [];
+                const cols = Math.min(10, Math.max(6, Math.floor((W - 60) / 72)));
+                const rows = 4 + Math.min(3, this.level);
+                const bw = (W - 60) / cols;
+                const bh = 22;
+                const rowColors = ['#ff2a55', '#ff9900', '#facc15', '#00ff88', '#00f0ff', '#a855f7', '#ff00aa'];
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if ((r + c + this.level) % 7 === 0 && r > 0) continue;
+                        const armor = r === 0 && this.level >= 2 ? 2 : 1;
+                        this.bricks.push({
+                            x: 30 + c * bw + 3, y: 65 + r * (bh + 6), w: bw - 6, h: bh,
+                            hp: armor, color: rowColors[r % rowColors.length]
+                        });
+                    }
+                }
+            },
+            resetBall() {
+                const spd = 345 * DIFF_MULT[Hub.difficulty];
+                this.balls = [{ x: this.paddle.x, y: this.paddle.y - 16, vx: (Math.random() > 0.5 ? 1 : -1) * spd * 0.65, vy: -spd, r: 8 }];
+            },
+            update(dt) {
+                const p = this.paddle;
+                p.y = H - 55;
+                if (p.wideT > 0) { p.wideT -= dt; p.w = Math.min(190, W * 0.36); }
+                else p.w = Math.min(130, W * 0.25);
+                if (this.slowT > 0) this.slowT -= dt;
+
+                if (keys['arrowleft'] || keys['a']) { p.x -= 560 * dt; pointer.active = false; }
+                if (keys['arrowright'] || keys['d']) { p.x += 560 * dt; pointer.active = false; }
+                if (pointer.active) p.x += (pointer.x - p.x) * (1 - Math.exp(-18 * dt));
+                p.x = Math.max(p.w / 2 + 8, Math.min(W - p.w / 2 - 8, p.x));
+
+                const timeScale = this.slowT > 0 ? 0.62 : 1;
+                for (let i = this.balls.length - 1; i >= 0; i--) {
+                    const b = this.balls[i];
+                    b.x += b.vx * dt * timeScale;
+                    b.y += b.vy * dt * timeScale;
+                    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); AudioSys.play('bounce'); }
+                    if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); AudioSys.play('bounce'); }
+                    if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); AudioSys.play('bounce'); }
+
+                    if (b.vy > 0 && b.y + b.r >= p.y && b.y - b.r <= p.y + p.h && Math.abs(b.x - p.x) <= p.w / 2 + b.r) {
+                        const hit = (b.x - p.x) / (p.w / 2);
+                        const spd = Math.hypot(b.vx, b.vy);
+                        const ang = hit * (Math.PI / 3);
+                        b.vx = Math.sin(ang) * spd;
+                        b.vy = -Math.abs(Math.cos(ang) * spd);
+                        b.y = p.y - b.r - 1;
+                        AudioSys.play('bounce');
+                    }
+
+                    for (let j = this.bricks.length - 1; j >= 0; j--) {
+                        const br = this.bricks[j];
+                        if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
+                            b.vy *= -1;
+                            br.hp--;
+                            if (br.hp <= 0) {
+                                this.score += 20;
+                                AudioSys.play('score');
+                                burst(br.x + br.w / 2, br.y + br.h / 2, br.color, 10, 180);
+                                if (Math.random() < 0.2) {
+                                    const types = ['multi', 'wide', 'slow'];
+                                    this.powerups.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, vy: 150, type: types[Math.floor(Math.random() * 3)] });
+                                }
+                                this.bricks.splice(j, 1);
+                            } else AudioSys.play('bounce');
+                            break;
+                        }
+                    }
+
+                    if (b.y > H + 20) this.balls.splice(i, 1);
+                }
+
+                if (this.balls.length === 0) {
+                    this.lives--; AudioSys.play('hit');
+                    if (this.lives <= 0) { Hub.gameOver(this.score); return; }
+                    this.resetBall();
+                }
+
+                if (this.bricks.length === 0) {
+                    this.level++; AudioSys.play('bonus');
+                    this.buildLevel(); this.resetBall();
+                }
+
+                for (let i = this.powerups.length - 1; i >= 0; i--) {
+                    const pw = this.powerups[i];
+                    pw.y += pw.vy * dt;
+                    if (pw.y > H + 20) { this.powerups.splice(i, 1); continue; }
+                    if (pw.y + 10 >= p.y && pw.y - 10 <= p.y + p.h && Math.abs(pw.x - p.x) <= p.w / 2 + 12) {
+                        AudioSys.play('bonus');
+                        if (pw.type === 'wide') p.wideT = 9;
+                        else if (pw.type === 'slow') this.slowT = 8;
+                        else if (pw.type === 'multi' && this.balls.length < 6) {
+                            const src = this.balls[0] || { x: p.x, y: p.y - 20, vx: 220, vy: -320, r: 8 };
+                            this.balls.push({ ...src, vx: -src.vx });
+                            this.balls.push({ ...src, vx: src.vx * 0.5 });
+                        }
+                        this.powerups.splice(i, 1);
+                    }
+                }
+
+                updateParticles(dt);
+                Hub.setHud(this.score, `第 ${this.level} 關 | ${'♥'.repeat(Math.max(0, this.lives))}`);
+            },
+            render() {
+                const t = Hub.theme();
+                ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
+
+                for (let br of this.bricks) {
+                    ctx.fillStyle = br.hp > 1 ? '#ffffff' : br.color;
+                    ctx.fillRect(br.x, br.y, br.w, br.h);
+                    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                    ctx.fillRect(br.x, br.y, br.w, 4);
+                }
+
+                const p = this.paddle;
+                ctx.fillStyle = t.primary;
+                ctx.fillRect(p.x - p.w / 2, p.y, p.w, p.h);
+
+                ctx.fillStyle = '#fff';
+                for (let b of this.balls) {
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                }
+
+                for (let pw of this.powerups) {
+                    ctx.fillStyle = pw.type === 'multi' ? t.primary : pw.type === 'wide' ? t.accent : '#34d399';
+                    ctx.beginPath(); ctx.arc(pw.x, pw.y, 11, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#000'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(pw.type === 'multi' ? 'x3' : pw.type === 'wide' ? '寬' : '慢', pw.x, pw.y + 1);
+                }
+                drawParticles();
+            }
+        };
+
+        // ============================================================
+        // 5. 遊戲 4：賽博飛鳥 (Flappy Cyber)
+        // ============================================================
+        const FlappyGame = window.FlappyGame = {
+            id: 'flappy',
+            title: '賽博飛鳥',
+            score: 0, bird: null, gates: [], spawnT: 0, started: false,
+            init() {
+                this.score = 0; this.gates = []; this.spawnT = 1.1; this.started = false; particles = [];
+                this.bird = { x: Math.min(180, W * 0.28), y: H / 2, vy: 0, r: 14 };
+                Hub.setHud(0, '點擊或空白鍵起飛');
+            },
+            flap() {
+                this.started = true;
+                this.bird.vy = -370;
+                AudioSys.play('flap');
+                burst(this.bird.x - 10, this.bird.y, Hub.theme().primary, 5, 110);
+            },
+            onKeyDown(k) {
+                if (k === ' ' || k === 'arrowup' || k === 'w') this.flap();
+            },
+            onPointerDown() {
+                this.flap();
+            },
+            update(dt) {
+                const d = DIFF_MULT[Hub.difficulty];
+                const b = this.bird;
+                if (this.started) {
+                    b.vy += 1020 * dt;
+                    b.y += b.vy * dt;
+                    if (b.y < b.r || b.y > H - b.r) {
+                        AudioSys.play('over'); burst(b.x, b.y, Hub.theme().secondary, 18, 220);
+                        Hub.gameOver(this.score); return;
+                    }
+
+                    this.spawnT -= dt;
+                    if (this.spawnT <= 0) {
+                        this.spawnT = Math.max(1.15, 1.85 / d);
+                        const gap = Hub.difficulty === 'hard' ? 140 : Hub.difficulty === 'easy' ? 200 : 168;
+                        const cy = gap / 2 + 65 + Math.random() * (H - gap - 130);
+                        const moving = Hub.difficulty === 'hard' || this.score >= 6;
+                        this.gates.push({ x: W + 40, w: 58, cy, gap, scored: false, phase: Math.random() * 6, mov: moving ? (55 + Math.random() * 45) : 0 });
+                    }
+
+                    const speed = (230 + Math.min(140, this.score * 6)) * d;
+                    for (let i = this.gates.length - 1; i >= 0; i--) {
+                        const g = this.gates[i];
+                        g.x -= speed * dt;
+                        if (g.mov) {
+                            g.phase += dt * 1.8;
+                            g.cy += Math.sin(g.phase) * g.mov * dt;
+                        }
+                        if (!g.scored && g.x + g.w < b.x) {
+                            g.scored = true; this.score++;
+                            AudioSys.play('score');
+                        }
+                        if (b.x + b.r > g.x && b.x - b.r < g.x + g.w) {
+                            if (b.y - b.r < g.cy - g.gap / 2 || b.y + b.r > g.cy + g.gap / 2) {
+                                AudioSys.play('over'); burst(b.x, b.y, Hub.theme().secondary, 18, 220);
+                                Hub.gameOver(this.score); return;
+                            }
+                        }
+                        if (g.x + g.w < -20) this.gates.splice(i, 1);
+                    }
+                    Hub.setHud(this.score, '穿越雷射閘門');
+                }
+                updateParticles(dt);
+            },
+            render() {
+                const t = Hub.theme();
+                ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
+
+                ctx.strokeStyle = t.grid; ctx.lineWidth = 1;
+                for (let y = 0; y < H; y += 45) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+                }
+
+                for (let g of this.gates) {
+                    const topH = Math.max(0, g.cy - g.gap / 2);
+                    const botY = g.cy + g.gap / 2;
+                    ctx.fillStyle = t.secondary;
+                    ctx.fillRect(g.x, 0, g.w, topH);
+                    ctx.fillRect(g.x, botY, g.w, H - botY);
+                    ctx.fillStyle = t.accent;
+                    ctx.fillRect(g.x - 4, topH - 8, g.w + 8, 8);
+                    ctx.fillRect(g.x - 4, botY, g.w + 8, 8);
+                }
+
+                const b = this.bird;
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.rotate(Math.max(-0.5, Math.min(0.65, b.vy / 550)));
+                ctx.fillStyle = t.primary;
+                ctx.beginPath();
+                ctx.moveTo(b.r + 4, 0); ctx.lineTo(-b.r, -b.r * 0.8); ctx.lineTo(-b.r * 0.6, 0); ctx.lineTo(-b.r, b.r * 0.8);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath(); ctx.arc(4, -2, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+
+                if (!this.started) {
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('點擊畫面或按空白鍵飛翔', W / 2, H / 2 + 65);
+                }
+                drawParticles();
+            }
+        };
+
+        // ============================================================
+        // 6. 大廳控制器與高幀率主迴圈
+        // ============================================================
+        const GAMES = { drift: DriftGame, snake: SnakeGame, breakout: BreakoutGame, flappy: FlappyGame };
+
+        const Hub = window.Hub = {
+            themeKey: localStorage.getItem('nah_tw_theme') || 'cyberpunk',
+            difficulty: localStorage.getItem('nah_tw_diff') || 'normal',
+            showFps: true,
+            activeGame: null,
+            paused: false,
+            isGameOver: false,
+
+            theme() { return THEMES[this.themeKey]; },
+            getHigh(id) { return parseInt(localStorage.getItem('nah_tw_hs_' + id)) || 0; },
+            saveHigh(id, val) {
+                if (val > this.getHigh(id)) {
+                    localStorage.setItem('nah_tw_hs_' + id, val);
+                    this.refreshHighScores();
+                    return true;
+                }
+                return false;
+            },
+            refreshHighScores() {
+                for (let id in GAMES) {
+                    const el = document.getElementById('hs-' + id);
+                    if (el) el.textContent = this.getHigh(id).toLocaleString('zh-TW');
+                }
+            },
+            setHud(score, extra = '') {
+                document.getElementById('hudScore').textContent = score.toLocaleString('zh-TW');
+                document.getElementById('hudExtra').textContent = extra;
+            },
+            startGame(id) {
+                AudioSys.init();
+                this.activeGame = GAMES[id];
+                this.paused = false;
+                this.isGameOver = false;
+                document.getElementById('hubView').classList.add('hidden');
+                document.getElementById('gameView').classList.remove('hidden');
+                document.getElementById('pauseOverlay').classList.add('hidden');
+                document.getElementById('gameOverOverlay').classList.add('hidden');
+                document.getElementById('snakeDpad').classList.add('hidden');
+                document.getElementById('driftDashBtn').classList.add('hidden');
+                document.getElementById('activeGameTitle').textContent = this.activeGame.title;
+                document.getElementById('hudHigh').textContent = this.getHigh(id).toLocaleString('zh-TW');
+                resizeCanvas();
+                this.activeGame.init();
+            },
+            restartGame() {
+                if (this.activeGame) this.startGame(this.activeGame.id);
+            },
+            togglePause() {
+                if (!this.activeGame || this.isGameOver) return;
+                this.paused = !this.paused;
+                document.getElementById('pauseOverlay').classList.toggle('hidden', !this.paused);
+            },
+            gameOver(score) {
+                this.isGameOver = true;
+                const isNew = this.saveHigh(this.activeGame.id, score);
+                document.getElementById('goScore').textContent = score.toLocaleString('zh-TW');
+                document.getElementById('goHigh').textContent = this.getHigh(this.activeGame.id).toLocaleString('zh-TW');
+                document.getElementById('newHighBadge').classList.toggle('hidden', !isNew);
+                document.getElementById('gameOverOverlay').classList.remove('hidden');
+            },
+            returnToHub() {
+                this.activeGame = null; this.paused = false; this.isGameOver = false;
+                document.getElementById('gameView').classList.add('hidden');
+                document.getElementById('hubView').classList.remove('hidden');
+                this.refreshHighScores();
+            }
+        };
+
+        // 綁定 UI 設定
+        function applyTheme(val) {
+            Hub.themeKey = val;
+            localStorage.setItem('nah_tw_theme', val);
+            document.body.setAttribute('data-theme', val);
+            document.querySelectorAll('#themeGroup button').forEach(b => b.classList.toggle('active', b.dataset.themeVal === val));
+        }
+        document.querySelectorAll('#themeGroup button').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeVal)));
+
+        function applyDiff(val) {
+            Hub.difficulty = val;
+            localStorage.setItem('nah_tw_diff', val);
+            document.querySelectorAll('#diffGroup button').forEach(b => b.classList.toggle('active', b.dataset.diff === val));
+        }
+        document.querySelectorAll('#diffGroup button').forEach(b => b.addEventListener('click', () => applyDiff(b.dataset.diff)));
+
+        document.getElementById('toggleFpsBtn').addEventListener('click', () => {
+            Hub.showFps = !Hub.showFps;
+            document.getElementById('toggleFpsBtn').classList.toggle('active', Hub.showFps);
+            document.getElementById('hubFpsLabel').textContent = Hub.showFps ? 'FPS：開' : 'FPS：關';
+            document.getElementById('fpsCounter').classList.toggle('hidden', !Hub.showFps);
+        });
+
+        document.getElementById('soundBtn').addEventListener('click', () => {
+            AudioSys.enabled = !AudioSys.enabled;
+            document.getElementById('soundBtn').classList.toggle('active', AudioSys.enabled);
+            document.getElementById('iconSoundOn').classList.toggle('hidden', !AudioSys.enabled);
+            document.getElementById('iconSoundOff').classList.toggle('hidden', AudioSys.enabled);
+            document.getElementById('soundLabel').textContent = AudioSys.enabled ? '音效：開' : '音效：關';
+        });
+
+        // 載入儲存的偏好與分數
+        applyTheme(Hub.themeKey);
+        applyDiff(Hub.difficulty);
+        Hub.refreshHighScores();
+
+        // 高幀率主迴圈 (requestAnimationFrame + deltaTime)
+        let lastTime = performance.now(), fpsFrames = 0, fpsTimer = performance.now();
+        function loop(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+
+            fpsFrames++;
+            if (now - fpsTimer >= 500) {
+                const fps = Math.round((fpsFrames * 1000) / (now - fpsTimer));
+                document.getElementById('fpsCounter').textContent = `${fps} FPS`;
+                fpsFrames = 0; fpsTimer = now;
+            }
+
+            if (Hub.activeGame) {
+                if (!Hub.paused && !Hub.isGameOver) Hub.activeGame.update(dt);
+                Hub.activeGame.render();
+            }
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+    })();
+    </script>
+</body>
+</html>
